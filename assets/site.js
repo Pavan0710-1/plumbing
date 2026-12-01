@@ -31,6 +31,26 @@ if (issue) {
   document.querySelector('[data-issue-fallback]').hidden = true;
 }
 
+const house = document.querySelector('[data-house]');
+if (house) {
+  const controls = house.querySelectorAll('[data-house-select]');
+  const results = house.querySelectorAll('[data-house-result]');
+
+  house.addEventListener('click', event => {
+    const choice = event.target.closest('[data-house-select]');
+    if (!choice || choice.getAttribute('aria-pressed') === 'true') return;
+    const selected = choice.dataset.houseSelect;
+    controls.forEach(control => {
+      control.setAttribute('aria-pressed', String(control.dataset.houseSelect === selected));
+    });
+    results.forEach(result => {
+      result.hidden = result.dataset.houseResult !== selected;
+    });
+  });
+
+  house.querySelectorAll('[data-house-controls]').forEach(group => { group.hidden = false; });
+}
+
 const coverage = document.querySelector('[data-coverage]');
 if (coverage) {
   const result = document.querySelector('.coverage-result');

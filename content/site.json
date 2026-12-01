@@ -16,10 +16,16 @@
     }
   },
   "hero": {
-    "title": "Good plumbing. Better peace of mind.",
-    "description": "From a dripping tap to a burst pipe, get clear answers and a practical plan for your home or business across Western Sydney.",
+    "title": "Plumbing in",
+    "accent": "good hands.",
+    "description": "From first drip to final fix. Explore practical plumbing for homes and businesses across Western Sydney.",
     "image": "/media/plumber.webp",
-    "imageAlt": "Illustrative photo of a technician working on copper pipework beside a hot water cylinder"
+    "imageMobile": "/media/plumber-mobile.webp",
+    "imageAlt": "Illustrative photo of a plumber working on copper pipes and valves"
+  },
+  "cutaway": {
+    "image": "/media/plumbing-cutaway.webp",
+    "imageAlt": "Cutaway model of a house showing kitchen and bathroom fittings, a hot water cylinder, and a drain line beneath the floor"
   },
   "services": [
     {

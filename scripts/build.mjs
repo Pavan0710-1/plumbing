@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const site = JSON.parse(await readFile(resolve(root, 'content/site.json'), 'utf8'));
-const { business, services, hero, areas, projects, faqs, guides } = site;
+const { business, services, hero, cutaway, areas, projects, faqs, guides } = site;
 const issuePath = '/services/#issue-finder';
 const quotePath = '/request-a-quote/';
 const emergencyPath = '/services/emergency-plumbing/';
@@ -79,7 +79,7 @@ function pageIntro(kicker, title, description, action = '') {
   return `<section class="page-intro"><div class="wrap"><p class="kicker">${e(kicker)}</p><h1>${e(title)}</h1><p>${e(description)}</p>${action}</div></section>`;
 }
 function cta(title, copy) {
-  return `<section class="cta"><div class="wrap cta-inner"><div><h2>${e(title)}</h2><p>${e(copy)}</p></div>${link(quotePath, 'Request a quote', 'button button-peach')}</div></section>`;
+  return `<section class="cta"><div class="wrap cta-inner"><div><h2>${e(title)}</h2><p>${e(copy)}</p></div>${link(quotePath, 'Request a quote', 'button button-accent')}</div></section>`;
 }
 function image(src, alt, options = '') {
   return `<img src="${e(src)}" alt="${e(alt)}" ${options}>`;
@@ -116,26 +116,70 @@ function details(items) {
   return `<div class="details-list">${items.map(([title, content]) => `<details><summary>${e(title)}<span aria-hidden="true"></span></summary><div>${content}</div></details>`).join('')}</div>`;
 }
 
-const heroTitle = hero.title.match(/^(.*?)\.\s+(.+)$/);
-const homeHeading = heroTitle
-  ? `${e(heroTitle[1])}.<br><em>${e(heroTitle[2])}</em>`
-  : e(hero.title);
+function houseDemo() {
+  if (!cutaway?.image) return '';
+  const points = [
+    ['leak-detection', 'Drip or damp patch', 'kitchen'],
+    ['bathroom-kitchen-plumbing', 'Fixture or fit-out', 'bathroom'],
+    ['hot-water-systems', 'No hot water', 'cylinder'],
+    ['blocked-drains', 'Slow or blocked drain', 'drain'],
+  ].flatMap(([slug, label, spot]) => {
+    const service = services.find(item => item.slug === slug);
+    return service ? [{ service, label, spot }] : [];
+  });
+  if (!points.length) return '';
+
+  return `<section class="section house-section" id="plumbing-demo"><div class="wrap">
+    <div class="house-heading">
+      ${sectionHead('INTERACTIVE PLUMBING DEMO', 'What’s wrong with the house?')}
+      <p>Pick a spot on the house to find the right service and see what you can do next.</p>
+    </div>
+    <div class="house-demo" data-house>
+      <div class="house-scene">
+        ${image(cutaway.image, cutaway.imageAlt, 'width="1200" height="800" loading="lazy"')}
+        <div class="house-hotspots" data-house-controls hidden>
+          ${points.map(({ service, label, spot }, index) => `<button class="hotspot hotspot-${spot}" type="button" aria-label="${e(label)}" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}">${icon(service.icon)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="house-console">
+        <div class="house-choices" data-house-controls role="group" aria-label="Choose a plumbing issue" hidden>
+          ${points.map(({ service, label }, index) => `<button class="house-choice" type="button" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}">${e(label)}</button>`).join('')}
+        </div>
+        <div class="house-answer" aria-live="polite">
+          ${points.map(({ service }, index) => `<div class="house-result" id="house-${e(service.slug)}" data-house-result="${e(service.slug)}"${index ? ' hidden' : ''}>
+            <p class="kicker">SUGGESTED SERVICE</p><h3>${e(service.name)}</h3>
+            <p>${e(service.guidance)}</p>
+            <div class="inline-links">${link('/services/' + service.slug + '/', 'View service', 'text-link')}${link(quotePath + '?service=' + service.slug, 'Try a quote', 'text-link')}</div>
+          </div>`).join('')}
+        </div>
+        <a href="${issuePath}" class="house-all text-link">See all plumbing issues ${icon('arrow')}</a>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const homeDemo = houseDemo();
 routes.push({
   path: '/', title: 'Plumbing services for Western Sydney', description: hero.description,
-  body: `<section class="hero"><div class="wrap hero-grid">
-    <div class="hero-text"><p class="kicker">${icon('pin')} WESTERN SYDNEY PLUMBING</p><h1>${homeHeading}</h1><p class="hero-description">${e(hero.description)}</p>
-    <div class="hero-actions">${link(quotePath, 'Request a quote', 'button button-peach')}${link(issuePath, 'Find your service', 'button button-light-outline')}</div>
-    <a class="hero-emergency" href="${emergencyPath}">${icon('bolt')} Dealing with a plumbing emergency? ${icon('upRight')}</a></div>
-    <div class="hero-visual" data-water>${image(hero.image, hero.imageAlt, 'width="1200" height="800" fetchpriority="high"')}
-    <div class="water-effect" aria-hidden="true"></div><div class="hero-caption"><span>${icon('pin')} Western Sydney, NSW</span><span>Illustrative image</span></div></div>
-  </div></section>
+  body: `<section class="hero"><div class="hero-visual" data-water>
+    <picture>${hero.imageMobile ? `<source srcset="${e(hero.imageMobile)}" media="(max-width: 680px)">` : ''}
+    ${image(hero.image, hero.imageAlt, 'width="1536" height="1024" fetchpriority="high"')}</picture>
+    <div class="water-effect" aria-hidden="true"></div></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text"><p class="kicker">${icon('pin')} ${e(business.region)}</p>
+      <h1>${e(hero.title)}${hero.accent ? `<br><em>${e(hero.accent)}</em>` : ''}</h1><p class="hero-description">${e(hero.description)}</p>
+      <div class="hero-actions">${link(homeDemo ? '#plumbing-demo' : issuePath, 'Try the plumbing demo', 'button button-accent', 'down')}${link(quotePath, 'Get a quote', 'button button-light-outline')}</div></div>
+      <span class="hero-credit">Illustrative image</span>
+    </div>
+  </section>
   <div class="utility"><div class="wrap utility-grid">
     <a href="${emergencyPath}">${icon('bolt')} Emergency guidance ${icon('upRight')}</a>
     <a href="/service-areas/#coverage">${icon('pin')} Check your suburb ${icon('upRight')}</a>
     <a href="/contact/#booking">${icon('calendar')} Try a demo booking ${icon('upRight')}</a>
   </div></div>
+  ${homeDemo}
   <section class="section" id="services"><div class="wrap">
-    <div class="section-top">${sectionHead('WHAT WE DO', 'The right help for the job.', 'Start with the service you need, or use the issue finder if you’re unsure.')}${link('/services/', 'All plumbing services', 'text-link')}</div>${serviceList()}
+    <div class="section-top">${sectionHead('PLUMBING SERVICES', 'Behind every good fix.')}${link('/services/', 'All plumbing services', 'text-link')}</div>${serviceList()}
   </div></section>
   <section class="section showcase"><div class="wrap feature-grid">
     ${comparison(projects[0])}<div>${sectionHead('PROJECT SHOWCASE', projects[0].title, projects[0].description)}${link('/projects/', 'Browse project examples', 'text-link')}</div>
@@ -151,7 +195,7 @@ routes.push({
 });
 routes.push({
   path: '/services/', title: 'Plumbing services', description: 'Explore six plumbing services for homes and businesses and find the right help with the AquaFlow issue finder.',
-  body: `${pageIntro('SERVICES', 'Plumbing services.', 'Practical options for homes, renovations and commercial premises. Use our issue finder to point you in the right direction.', link(issuePath, 'Find my service', 'button button-peach', 'down'))}
+  body: `${pageIntro('SERVICES', 'Plumbing services.', 'Practical options for homes, renovations and commercial premises. Use our issue finder to point you in the right direction.', link(issuePath, 'Find my service', 'button button-accent', 'down'))}
     <section class="section"><div class="wrap">${serviceList()}</div></section>${selector()}${cta('Ready to describe the job?', 'Try the quote form to see what details a plumber would ask for.')}`,
 });
 for (const service of services) {
@@ -160,7 +204,7 @@ for (const service of services) {
   const emergency = urgent ? `<aside class="notice urgent" aria-label="Urgent plumbing guidance"><h2>Dealing with an active leak?</h2><p>${e(service.guidance)}</p>${business.demo ? '<p>AquaFlow is a demonstration. For an urgent plumbing issue, call a qualified local plumber. The demo contact form is not monitored.</p>' : ''}${business.phone ? link('tel:' + business.phone.replace(/[^\d+]/g, ''), 'Call ' + business.phone, 'button') : link('https://www.google.com/maps/search/?api=1&query=emergency+plumber+Western+Sydney', 'Find a local emergency plumber', 'button', 'upRight')}</aside>` : '';
   routes.push({
     path: '/services/' + service.slug + '/', title: service.name, description: service.intro,
-    body: `${pageIntro('PLUMBING SERVICES', service.name, service.intro, link(urgent ? '#urgent-help' : href, urgent ? 'Get emergency guidance' : 'Request a quote', 'button button-peach', urgent ? 'down' : 'arrow'))}
+    body: `${pageIntro('PLUMBING SERVICES', service.name, service.intro, link(urgent ? '#urgent-help' : href, urgent ? 'Get emergency guidance' : 'Request a quote', 'button button-accent', urgent ? 'down' : 'arrow'))}
       <section class="section" id="urgent-help"><div class="wrap detail-layout"><div>
         ${urgent ? emergency : ''}
         <h2>When to ask for help</h2><ul class="check-list">${list(service.symptoms)}</ul>
@@ -283,7 +327,7 @@ function document({ path, title, description, body }) {
 <meta property="og:description" content="${e(description)}">
 <meta property="og:url" content="${e(site.siteUrl + path)}">
 <meta property="og:image" content="${e(site.siteUrl + hero.image)}">
-<meta name="theme-color" content="#193a32">
+<meta name="theme-color" content="#111522">
 <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">${structuredData(path, title, description)}</script>
