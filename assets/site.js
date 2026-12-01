@@ -35,20 +35,101 @@ const house = document.querySelector('[data-house]');
 if (house) {
   const controls = house.querySelectorAll('[data-house-select]');
   const results = house.querySelectorAll('[data-house-result]');
+  const choices = Array.from(house.querySelectorAll('[data-house-flow]'));
+  const layers = house.querySelectorAll('[data-house-layer]');
+  const replay = house.querySelector('[data-house-replay]');
+  const key = house.querySelector('[data-house-key]');
+  const canvas = house.querySelector('.house-trace');
+  const drawing = canvas.getContext('2d');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const layerDetails = {
+    supply: {
+      colour: '#d9fa57', label: 'Water supply shown',
+      path: 'M 634 202 H 602 Q 592 202 592 218 V 326 Q 592 344 575 344 V 363 H 454 Q 434 363 434 346 V 301 Q 434 290 422 290 H 416 M 454 363 H 246 Q 224 363 224 346 V 289 Q 224 278 212 278 H 208',
+    },
+    drainage: {
+      colour: '#ffb281', label: 'Drainage route shown',
+      path: 'M 194 279 H 208 V 301 Q 208 310 198 310 H 191 Q 181 310 181 322 V 379 Q 181 410 217 410 H 677 M 388 300 V 378 Q 388 410 355 410',
+    },
+  };
+  const canTrace = drawing && typeof Path2D === 'function';
+  const paths = canTrace && Object.fromEntries(Object.entries(layerDetails).map(([id, detail]) => [id, new Path2D(detail.path)]));
+  let frame;
+  let currentLayer;
+
+  function renderTrace(offset = 0) {
+    const { colour } = layerDetails[currentLayer];
+    const path = paths[currentLayer];
+    drawing.clearRect(0, 0, 750, 500);
+    drawing.lineJoin = 'round';
+    drawing.lineCap = 'round';
+    drawing.setLineDash([]);
+    drawing.strokeStyle = '#111522';
+    drawing.lineWidth = 8;
+    drawing.stroke(path);
+    drawing.strokeStyle = colour;
+    drawing.lineWidth = 4.5;
+    drawing.stroke(path);
+    drawing.strokeStyle = '#ffffff';
+    drawing.lineWidth = 3;
+    drawing.setLineDash([5, 25]);
+    drawing.lineDashOffset = -offset;
+    drawing.stroke(path);
+  }
+
+  function showLayer(layer, animate = true) {
+    if (!canTrace) return;
+    currentLayer = layer;
+    house.dataset.layer = layer;
+    key.textContent = layerDetails[layer].label;
+    layers.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.houseLayer === layer)));
+    cancelAnimationFrame(frame);
+    renderTrace();
+    if (!animate || motion.matches) return;
+
+    let start;
+    function flow(timestamp) {
+      start ??= timestamp;
+      const elapsed = timestamp - start;
+      renderTrace(Math.min(elapsed, 1250) / 6);
+      if (elapsed < 1250) frame = requestAnimationFrame(flow);
+    }
+    frame = requestAnimationFrame(flow);
+  }
 
   house.addEventListener('click', event => {
     const choice = event.target.closest('[data-house-select]');
-    if (!choice || choice.getAttribute('aria-pressed') === 'true') return;
-    const selected = choice.dataset.houseSelect;
-    controls.forEach(control => {
-      control.setAttribute('aria-pressed', String(control.dataset.houseSelect === selected));
-    });
-    results.forEach(result => {
-      result.hidden = result.dataset.houseResult !== selected;
-    });
+    const layer = event.target.closest('[data-house-layer]');
+    if (choice) {
+      const selected = choice.dataset.houseSelect;
+      controls.forEach(control => {
+        control.setAttribute('aria-pressed', String(control.dataset.houseSelect === selected));
+      });
+      results.forEach(result => {
+        result.hidden = result.dataset.houseResult !== selected;
+      });
+      showLayer(choices.find(control => control.dataset.houseSelect === selected).dataset.houseFlow);
+    } else if (layer) {
+      showLayer(layer.dataset.houseLayer);
+    } else if (event.target.closest('[data-house-replay]')) {
+      showLayer(currentLayer);
+    }
   });
 
   house.querySelectorAll('[data-house-controls]').forEach(group => { group.hidden = false; });
+  if (canTrace) {
+    const density = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(750 * density);
+    canvas.height = Math.round(500 * density);
+    drawing.scale(canvas.width / 750, canvas.height / 500);
+    house.querySelector('[data-house-layers]').hidden = false;
+    replay.hidden = motion.matches;
+    showLayer(choices[0].dataset.houseFlow, false);
+    motion.addEventListener('change', () => {
+      replay.hidden = motion.matches;
+      if (motion.matches) showLayer(currentLayer, false);
+    });
+  }
 }
 
 const coverage = document.querySelector('[data-coverage]');
@@ -215,37 +296,4 @@ if (booking) {
   });
   booking.hidden = false;
   document.querySelector('[data-demo-fallback]').hidden = true;
-}
-
-const waterVisual = document.querySelector('[data-water]');
-if (waterVisual) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const surface = waterVisual.querySelector('.water-effect');
-  let lastRipple = Number.NEGATIVE_INFINITY;
-  function ripple(event, interval) {
-    const now = performance.now();
-    if (motion.matches || now - lastRipple < interval || surface.childElementCount >= 3) return;
-    lastRipple = now;
-    const rect = waterVisual.getBoundingClientRect();
-    const ring = document.createElement('span');
-    ring.className = 'ripple';
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    ring.style.setProperty('--x', x + 'px');
-    ring.style.setProperty('--y', y + 'px');
-    if (event.pointerType === 'mouse') {
-      waterVisual.style.setProperty('--water-x', ((x / rect.width - 0.5) * 8) + 'px');
-      waterVisual.style.setProperty('--water-y', ((y / rect.height - 0.5) * 8) + 'px');
-    }
-    ring.addEventListener('animationend', () => ring.remove(), { once: true });
-    surface.append(ring);
-  }
-  waterVisual.addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse') ripple(event, 290);
-  }, { passive: true });
-  waterVisual.addEventListener('pointerleave', () => {
-    waterVisual.style.removeProperty('--water-x');
-    waterVisual.style.removeProperty('--water-y');
-  });
-  waterVisual.addEventListener('pointerdown', event => ripple(event, 0), { passive: true });
 }

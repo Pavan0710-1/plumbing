@@ -16,11 +16,9 @@
     }
   },
   "hero": {
-    "title": "Plumbing in",
-    "accent": "good hands.",
-    "description": "From first drip to final fix. Explore practical plumbing for homes and businesses across Western Sydney.",
+    "title": "Follow the water.",
+    "description": "From a dripping tap to a blocked drain, see how a plumber would trace the problem in a Western Sydney home.",
     "image": "/media/plumber.webp",
-    "imageMobile": "/media/plumber-mobile.webp",
     "imageAlt": "Illustrative photo of a plumber working on copper pipes and valves"
   },
   "cutaway": {

@@ -36,10 +36,8 @@ content:
         type: object
         fields:
           - { name: title, label: Title, type: string }
-          - { name: accent, label: Headline accent, type: string }
           - { name: description, label: Description, type: text }
           - { name: image, label: Image, type: image }
-          - { name: imageMobile, label: Mobile crop, type: image }
           - { name: imageAlt, label: Image description, type: string }
       - name: cutaway
         label: Interactive house illustration

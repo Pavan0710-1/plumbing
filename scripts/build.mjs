@@ -119,77 +119,77 @@ function details(items) {
 function houseDemo() {
   if (!cutaway?.image) return '';
   const points = [
-    ['leak-detection', 'Drip or damp patch', 'kitchen'],
-    ['bathroom-kitchen-plumbing', 'Fixture or fit-out', 'bathroom'],
-    ['hot-water-systems', 'No hot water', 'cylinder'],
-    ['blocked-drains', 'Slow or blocked drain', 'drain'],
-  ].flatMap(([slug, label, spot]) => {
-    const service = services.find(item => item.slug === slug);
-    return service ? [{ service, label, spot }] : [];
+    { slug: 'leak-detection', label: 'Drip or damp patch', spot: 'kitchen', flow: 'supply', location: 'Kitchen sink' },
+    { slug: 'bathroom-kitchen-plumbing', label: 'Fixture or fit-out', spot: 'bathroom', flow: 'supply', location: 'Bathroom basin' },
+    { slug: 'hot-water-systems', label: 'No hot water', spot: 'cylinder', flow: 'supply', location: 'Hot water cylinder' },
+    { slug: 'blocked-drains', label: 'Slow or blocked drain', spot: 'drain', flow: 'drainage', location: 'Main drain' },
+  ].flatMap(point => {
+    const service = services.find(item => item.slug === point.slug);
+    return service ? [{ ...point, service }] : [];
   });
   if (!points.length) return '';
 
-  return `<section class="section house-section" id="plumbing-demo"><div class="wrap">
-    <div class="house-heading">
-      ${sectionHead('INTERACTIVE PLUMBING DEMO', 'What’s wrong with the house?')}
-      <p>Pick a spot on the house to find the right service and see what you can do next.</p>
-    </div>
-    <div class="house-demo" data-house>
-      <div class="house-scene">
-        ${image(cutaway.image, cutaway.imageAlt, 'width="1200" height="800" loading="lazy"')}
-        <div class="house-hotspots" data-house-controls hidden>
-          ${points.map(({ service, label, spot }, index) => `<button class="hotspot hotspot-${spot}" type="button" aria-label="${e(label)}" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}">${icon(service.icon)}</button>`).join('')}
+  return `<div class="house-demo" data-house>
+      <div class="house-figure">
+        <div class="house-toolbar">
+          <p>Inside a home’s plumbing</p>
+          <div class="house-layers" role="group" aria-label="Pipe overlay" data-house-layers hidden>
+            <button type="button" data-house-layer="supply" aria-pressed="false">Water supply</button>
+            <button type="button" data-house-layer="drainage" aria-pressed="false">Drainage</button>
+          </div>
         </div>
+        <div class="house-scene">
+          ${image(cutaway.image, cutaway.imageAlt, 'width="1200" height="800" fetchpriority="high"')}
+          <canvas class="house-trace" width="750" height="500" aria-hidden="true"></canvas>
+          <div class="house-hotspots" data-house-controls hidden>
+            ${points.map(({ service, label, spot, location }, index) => `<button class="hotspot hotspot-${spot}" type="button" aria-label="${e(location + ': ' + label)}" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}">${icon(service.icon)}<span class="hotspot-label" aria-hidden="true">${e(location)}</span></button>`).join('')}
+          </div>
+        </div>
+        <div class="house-key"><span><i aria-hidden="true"></i><span data-house-key>Illustrative pipe routes</span></span><button type="button" data-house-replay hidden>Replay flow ${icon('arrow')}</button></div>
       </div>
       <div class="house-console">
-        <div class="house-choices" data-house-controls role="group" aria-label="Choose a plumbing issue" hidden>
-          ${points.map(({ service, label }, index) => `<button class="house-choice" type="button" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}">${e(label)}</button>`).join('')}
+        <div data-house-controls hidden>
+          <h2>Choose a symptom.</h2>
+          <div class="house-choices" role="group" aria-label="Choose a plumbing issue">
+            ${points.map(({ service, label, flow }, index) => `<button class="house-choice" type="button" aria-controls="house-${e(service.slug)}" aria-pressed="${index === 0}" data-house-select="${e(service.slug)}" data-house-flow="${flow}">${icon(service.icon)}<span>${e(label)}</span>${icon('arrow')}</button>`).join('')}
+          </div>
         </div>
         <div class="house-answer" aria-live="polite">
           ${points.map(({ service }, index) => `<div class="house-result" id="house-${e(service.slug)}" data-house-result="${e(service.slug)}"${index ? ' hidden' : ''}>
-            <p class="kicker">SUGGESTED SERVICE</p><h3>${e(service.name)}</h3>
-            <p>${e(service.guidance)}</p>
+            <p class="kicker">RECOMMENDED SERVICE</p><h3>${e(service.name)}</h3><p>${e(service.guidance)}</p>
             <div class="inline-links">${link('/services/' + service.slug + '/', 'View service', 'text-link')}${link(quotePath + '?service=' + service.slug, 'Try a quote', 'text-link')}</div>
           </div>`).join('')}
         </div>
         <a href="${issuePath}" class="house-all text-link">See all plumbing issues ${icon('arrow')}</a>
       </div>
-    </div>
-  </div></section>`;
+    </div>`;
 }
 
 const homeDemo = houseDemo();
+const featured = projects[0];
 routes.push({
   path: '/', title: 'Plumbing services for Western Sydney', description: hero.description,
-  body: `<section class="hero"><div class="hero-visual" data-water>
-    <picture>${hero.imageMobile ? `<source srcset="${e(hero.imageMobile)}" media="(max-width: 680px)">` : ''}
-    ${image(hero.image, hero.imageAlt, 'width="1536" height="1024" fetchpriority="high"')}</picture>
-    <div class="water-effect" aria-hidden="true"></div></div>
-    <div class="wrap hero-grid">
-      <div class="hero-text"><p class="kicker">${icon('pin')} ${e(business.region)}</p>
-      <h1>${e(hero.title)}${hero.accent ? `<br><em>${e(hero.accent)}</em>` : ''}</h1><p class="hero-description">${e(hero.description)}</p>
-      <div class="hero-actions">${link(homeDemo ? '#plumbing-demo' : issuePath, 'Try the plumbing demo', 'button button-accent', 'down')}${link(quotePath, 'Get a quote', 'button button-light-outline')}</div></div>
-      <span class="hero-credit">Illustrative image</span>
-    </div>
-  </section>
+  body: `<section class="field-guide" id="plumbing-demo"><div class="wrap">
+    <div class="field-masthead"><div><p class="kicker">${icon('pin')} ${e(business.region)} · PLUMBING FIELD GUIDE</p><h1>${e(hero.title)}</h1></div><div class="field-intro"><p>${e(hero.description)}</p>
+    ${link(quotePath, 'Request a quote', 'text-link')}</div></div>
+    ${homeDemo || link(issuePath, 'Find the right service')}
+  </div></section>
   <div class="utility"><div class="wrap utility-grid">
     <a href="${emergencyPath}">${icon('bolt')} Emergency guidance ${icon('upRight')}</a>
     <a href="/service-areas/#coverage">${icon('pin')} Check your suburb ${icon('upRight')}</a>
     <a href="/contact/#booking">${icon('calendar')} Try a demo booking ${icon('upRight')}</a>
   </div></div>
-  ${homeDemo}
-  <section class="section" id="services"><div class="wrap">
-    <div class="section-top">${sectionHead('PLUMBING SERVICES', 'Behind every good fix.')}${link('/services/', 'All plumbing services', 'text-link')}</div>${serviceList()}
+  <section class="section home-case"><div class="wrap feature-grid">
+    <div>${sectionHead('BEFORE & AFTER', featured.title, featured.description)}
+      ${link('/projects/', 'Explore project examples', 'text-link')}</div>
+    ${comparison(featured)}
   </div></section>
-  <section class="section showcase"><div class="wrap feature-grid">
-    ${comparison(projects[0])}<div>${sectionHead('PROJECT SHOWCASE', projects[0].title, projects[0].description)}${link('/projects/', 'Browse project examples', 'text-link')}</div>
-  </div></section>
-  <section class="section"><div class="wrap">
-    ${sectionHead('HOW IT WORKS', 'From first question to clear next step.')}
-    <ol class="journey"><li><h3>Tell us what’s happening</h3><p>Describe the issue, the property and when it started.</p></li><li><h3>Discuss the options</h3><p>Find out what might need checking and whether it’s urgent.</p></li><li><h3>Review the scope</h3><p>See how a plumber would explain the work and provide an itemised quote.</p></li></ol>
+  <section class="section" id="services"><div class="wrap home-directory">
+    <div>${sectionHead('SERVICE DIRECTORY', 'Find the right fix.')}${link('/services/', 'All plumbing services', 'text-link')}</div>
+    ${serviceList()}
   </div></section>
   <section class="section showcase"><div class="wrap feature-grid faq-feature">
-    <div>${sectionHead('GOOD TO KNOW', 'A few common questions.')}${link('/faqs/', 'Explore FAQs & guides', 'text-link')}</div>${details(faqs.slice(0, 3).map(item => [item.question, `<p>${e(item.answer)}</p>`]))}
+    <div>${sectionHead('FAQS & GUIDES', 'Before you call.')}${link('/faqs/', 'Explore FAQs & guides', 'text-link')}</div>${details(faqs.slice(0, 3).map(item => [item.question, `<p>${e(item.answer)}</p>`]))}
   </div></section>
   ${cta('Tell us what needs fixing.', 'Explore an example quote request in a few short steps.')}`,
 });
