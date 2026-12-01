@@ -1,0 +1,98 @@
+{
+  "siteUrl": "https://plumbing.pavanp.me",
+  "portfolioUrl": "https://pavanp.me",
+  "business": {
+    "name": "AquaFlow Plumbing",
+    "region": "Western Sydney, NSW",
+    "demo": true,
+    "phone": "",
+    "email": "",
+    "hours": "Example bookings: Monday–Friday, 7 am–6 pm",
+    "pricing": "An itemised quote would be provided before work begins.",
+    "booking": {
+      "weekdays": [1, 2, 3, 4, 5],
+      "times": ["7:00–9:00 am", "9:00–11:00 am", "11:00 am–1:00 pm", "2:00–4:00 pm"],
+      "weeksAhead": 4
+    }
+  },
+  "hero": {
+    "title": "Good plumbing. Better peace of mind.",
+    "description": "From a dripping tap to a burst pipe, get clear answers and a practical plan for your home or business across Western Sydney.",
+    "image": "/media/plumber.webp",
+    "imageAlt": "Illustrative photo of a technician working on copper pipework beside a hot water cylinder"
+  },
+  "services": [
+    {
+      "slug": "emergency-plumbing", "name": "Emergency plumbing", "short": "Urgent help for burst pipes, flooding and overflowing fixtures.", "issue": "A burst pipe or active flooding", "icon": "bolt",
+      "intro": "When water is spreading or a fixture is overflowing, a clear first step can limit the damage while you arrange help.",
+      "symptoms": ["A pipe has burst or water is spreading indoors", "Sewage is backing up through more than one fixture", "A major leak continues when fixtures are turned off"],
+      "approach": "A plumber would make the area safe, isolate the affected line, identify the cause and explain the immediate repair and any follow-up work.",
+      "guidance": "If it is safe to reach, switch off the property’s main water supply. Keep away from water near power outlets or appliances. For immediate danger, call Triple Zero (000)."
+    },
+    {
+      "slug": "blocked-drains", "name": "Blocked drains", "short": "Find the cause of slow, gurgling or overflowing drains.", "issue": "A slow drain or overflowing toilet", "icon": "drain",
+      "intro": "A drain that repeatedly backs up deserves a diagnosis. Grease, debris, tree roots and damaged pipes can cause similar symptoms and need different solutions.",
+      "symptoms": ["Water drains slowly from a sink, shower or bath", "Drains gurgle or several fixtures back up together", "A drain smells or regularly blocks again"],
+      "approach": "An on-site inspection would guide the choice of clearing method. A CCTV drain inspection can help find recurring obstructions or pipe defects where access allows.",
+      "guidance": "Stop using affected fixtures if water is backing up. Avoid mixing or adding chemical drain cleaners, and mention any product already used."
+    },
+    {
+      "slug": "leak-detection", "name": "Leak detection", "short": "Trace visible and hidden leaks with a methodical inspection.", "issue": "Damp patches, dripping or a higher water bill", "icon": "drop",
+      "intro": "A new damp mark or unexpectedly high water bill can be the first sign of a concealed leak. Locating its source helps prioritise the repair and limit unnecessary opening of walls.",
+      "symptoms": ["A spreading damp patch or unexplained water stain", "The meter moves while fixtures and appliances are off", "A persistently wet patch outdoors during dry weather"],
+      "approach": "A plumber would check accessible fixtures and supply lines first, then choose suitable tests or specialist detection based on the building and the evidence.",
+      "guidance": "Note when symptoms appear and take photos from a safe position. If water is actively spreading, follow the emergency plumbing guidance."
+    },
+    {
+      "slug": "hot-water-systems", "name": "Hot water systems", "short": "Work out whether repair or replacement makes sense.", "issue": "No hot water or an inconsistent temperature", "icon": "sun",
+      "intro": "A hot water fault can be as simple as a failed component or a sign the system is nearing the end of its life. The right advice depends on the unit, household and installation.",
+      "symptoms": ["Hot water runs out sooner or never reaches temperature", "Water is pooling around the cylinder", "The system makes unfamiliar noises or keeps cutting out"],
+      "approach": "A technician would check the unit and available utilities, then outline repair options or compare suitable electric, gas and heat-pump replacements.",
+      "guidance": "Take note of the model and any displayed error code from a safe position. Leave electrical, gas and pressurised components to an appropriately qualified tradesperson."
+    },
+    {
+      "slug": "bathroom-kitchen-plumbing", "name": "Bathroom & kitchen plumbing", "short": "Plan fixtures, pipework and appliance connections.", "issue": "A fixture, appliance or renovation project", "icon": "tap",
+      "intro": "Good rough-in planning keeps a renovation moving. Confirming fixtures, access and drainage early can avoid surprises when the cabinetry and finishes arrive.",
+      "symptoms": ["You are moving a sink, vanity, shower or laundry point", "A fitting needs replacing or an appliance needs connecting", "You need plumbing coordinated with a builder or cabinetmaker"],
+      "approach": "The first conversation would cover fixture specifications, existing connections, timing and building access. An inspection helps confirm scope before work is priced.",
+      "guidance": "Gather your floor plan, fixture details and renovation dates. Mark which fixtures are moving and which are staying."
+    },
+    {
+      "slug": "commercial-plumbing", "name": "Commercial plumbing", "short": "Plan repairs and maintenance around your premises.", "issue": "Plumbing for a shop, strata or workplace", "icon": "building",
+      "intro": "Building access, trading hours and clear communication matter as much as the repair. A practical maintenance plan starts with the way the premises actually operates.",
+      "symptoms": ["Repeated plumbing issues are affecting a shared building", "Your site needs coordinated maintenance or a repair", "You are preparing a shop or office fit-out"],
+      "approach": "An initial review would identify the disruption risk, access requirements and the person responsible for approvals. Planned work can then be scoped around operating hours.",
+      "guidance": "Include the site type, site contact and access restrictions. Flag critical fittings or services that must remain available."
+    }
+  ],
+  "areas": [
+    { "name": "Blacktown", "postcode": "2148", "region": "Blacktown & surrounds" },
+    { "name": "Marsden Park", "postcode": "2765", "region": "Blacktown & surrounds" },
+    { "name": "Schofields", "postcode": "2762", "region": "Blacktown & surrounds" },
+    { "name": "Mount Druitt", "postcode": "2770", "region": "Blacktown & surrounds" },
+    { "name": "Parramatta", "postcode": "2150", "region": "Parramatta & the Hills" },
+    { "name": "Castle Hill", "postcode": "2154", "region": "Parramatta & the Hills" },
+    { "name": "Rouse Hill", "postcode": "2155", "region": "Parramatta & the Hills" },
+    { "name": "Baulkham Hills", "postcode": "2153", "region": "Parramatta & the Hills" },
+    { "name": "Penrith", "postcode": "2750", "region": "Penrith & the Hawkesbury" },
+    { "name": "Richmond", "postcode": "2753", "region": "Penrith & the Hawkesbury" },
+    { "name": "Windsor", "postcode": "2756", "region": "Penrith & the Hawkesbury" },
+    { "name": "Liverpool", "postcode": "2170", "region": "South West Sydney" }
+  ],
+  "projects": [
+    { "id": "vanity", "title": "A neater vanity fit-out", "type": "Bathroom plumbing", "description": "An illustrative example of reworking awkward under-basin plumbing to make the trap easier to reach and return useful space to the cabinet.", "before": "/media/vanity-before.webp", "after": "/media/vanity-after.webp", "beforeAlt": "Illustration of exposed, awkward pipework beneath a basin", "afterAlt": "Illustration of a tidier, accessible basin trap and supply lines" },
+    { "id": "cylinder", "title": "A smarter hot water layout", "type": "Hot water systems", "description": "An illustrative comparison of older exterior pipework and a refit with more orderly connections and space to reach the valves.", "before": "/media/cylinder-before.webp", "after": "/media/cylinder-after.webp", "beforeAlt": "Illustration of older exterior hot water pipework", "afterAlt": "Illustration of a dark hot water cylinder with organised copper connections" }
+  ],
+  "faqs": [
+    { "question": "Will submitting a quote or booking contact a plumber?", "answer": "No. AquaFlow is a portfolio demonstration. The forms run in your browser, do not send your details, and do not create an appointment." },
+    { "question": "What should I include in a plumbing enquiry?", "answer": "A short description of the issue, the suburb, when it started and any access or timing constraints. Use fictional details when testing this site." },
+    { "question": "Will I know the price before work starts?", "answer": "In the example workflow, a plumber discusses the job, checks the site when needed and provides an itemised quote for approval before work starts." },
+    { "question": "Which suburbs can I check?", "answer": "The checker covers sample suburbs across Western Sydney, including Blacktown, Parramatta, Penrith and the Hills. It demonstrates the lookup experience for a future real business." },
+    { "question": "What if my issue is urgent?", "answer": "Use the emergency guide for general first steps and contact a qualified plumber in your area. For immediate danger, call Triple Zero (000)." }
+  ],
+  "guides": [
+    { "title": "Find the main water shut-off", "text": "A property’s main valve is often close to the water meter. Find where yours is before you need it and keep the area clear. If a valve is difficult to reach, stuck or unsafe to approach, call a plumber." },
+    { "title": "Check for signs of a hidden leak", "text": "When fixtures and water-using appliances are off, observe the water meter. Continued movement can point to a leak. Record your observations and ask a plumber to investigate." },
+    { "title": "Get ready for a plumbing visit", "text": "Clear the work area, note when the problem began and provide access instructions. Keep a note of anything that has changed recently, including maintenance or a new appliance." }
+  ]
+}

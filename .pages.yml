@@ -1,0 +1,90 @@
+media:
+  input: media
+  output: /media
+  rename: safe
+  categories: [image]
+
+content:
+  - name: website
+    label: Website content
+    type: file
+    path: content/site.json
+    format: json
+    fields:
+      - { name: siteUrl, label: Canonical domain, type: string }
+      - { name: portfolioUrl, label: Portfolio URL, type: string }
+      - name: business
+        label: Business details
+        type: object
+        fields:
+          - { name: name, label: Business name, type: string }
+          - { name: region, label: Region, type: string }
+          - { name: demo, label: Portfolio demonstration, type: boolean }
+          - { name: phone, label: Public phone, type: string }
+          - { name: email, label: Public email, type: string }
+          - { name: hours, label: Opening hours, type: string }
+          - { name: pricing, label: Pricing information, type: text }
+          - name: booking
+            label: Example booking
+            type: object
+            fields:
+              - { name: weekdays, label: Available weekdays (0=Sunday), type: number, list: true }
+              - { name: times, label: Available visit windows, type: string, list: true }
+              - { name: weeksAhead, label: Weeks shown ahead, type: number }
+      - name: hero
+        label: Homepage headline and image
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: image, label: Image, type: image }
+          - { name: imageAlt, label: Image description, type: string }
+      - name: services
+        label: Services
+        type: object
+        list: true
+        fields:
+          - { name: slug, label: URL slug, type: string }
+          - { name: name, label: Service name, type: string }
+          - { name: short, label: Short summary, type: string }
+          - { name: issue, label: Issue finder option, type: string }
+          - { name: icon, label: Icon key, type: string }
+          - { name: intro, label: Introduction, type: text }
+          - { name: symptoms, label: Symptoms, type: string, list: true }
+          - { name: approach, label: How it works, type: text }
+          - { name: guidance, label: Practical guidance, type: text }
+      - name: areas
+        label: Service areas
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Suburb, type: string }
+          - { name: postcode, label: Postcode, type: string }
+          - { name: region, label: Area group, type: string }
+      - name: projects
+        label: Project comparisons
+        type: object
+        list: true
+        fields:
+          - { name: id, label: URL anchor, type: string }
+          - { name: title, label: Project title, type: string }
+          - { name: type, label: Service type, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: before, label: Before image, type: image }
+          - { name: beforeAlt, label: Before image description, type: string }
+          - { name: after, label: After image, type: image }
+          - { name: afterAlt, label: After image description, type: string }
+      - name: faqs
+        label: Frequently asked questions
+        type: object
+        list: true
+        fields:
+          - { name: question, label: Question, type: string }
+          - { name: answer, label: Answer, type: text }
+      - name: guides
+        label: Plumbing guides
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Guide title, type: string }
+          - { name: text, label: Guide text, type: text }
