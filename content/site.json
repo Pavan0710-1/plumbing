@@ -16,10 +16,98 @@
     }
   },
   "hero": {
-    "title": "Follow the water.",
-    "description": "From a dripping tap to a blocked drain, see how a plumber would trace the problem in a Western Sydney home.",
+    "title": "Plumbing,",
+    "accent": "in detail.",
+    "description": "Plumbing for Western Sydney homes and workplaces. Trace a fault, explore the system or plan your next project.",
     "image": "/media/plumber.webp",
     "imageAlt": "Illustrative photo of a plumber working on copper pipes and valves"
+  },
+  "studio": {
+    "pipeImage": "/media/chrome-section.webp",
+    "pipeAlt": "Illustrative brushed chrome pipe with an exposed section of flowing blue water",
+    "architectureImage": "/media/stone-bathroom.webp",
+    "architectureAlt": "Illustrative limestone bathroom with a brushed chrome spout and fluted glass screen",
+    "modes": [
+      {
+        "id": "supply",
+        "title": "Supply",
+        "description": "Pressurised water travels through the bend to the fixture. Open the casing to see the current.",
+        "service": "bathroom-kitchen-plumbing"
+      },
+      {
+        "id": "blockage",
+        "title": "Blockage",
+        "description": "An obstruction reduces the clear opening. Here the slowed flow illustrates why debris can restrict a line.",
+        "service": "blocked-drains"
+      },
+      {
+        "id": "leak",
+        "title": "Leak",
+        "description": "Water escaping at a joint can appear as a slow drip. Its location helps narrow the inspection.",
+        "service": "leak-detection"
+      },
+      {
+        "id": "heat",
+        "title": "Hot water",
+        "description": "The warm colour identifies a heated supply line. A temperature fault can start at the heater or at the fixture.",
+        "service": "hot-water-systems"
+      }
+    ]
+  },
+  "estimate": {
+    "rates": [
+      {
+        "service": "emergency-plumbing",
+        "low": 250,
+        "high": 550
+      },
+      {
+        "service": "blocked-drains",
+        "low": 180,
+        "high": 420
+      },
+      {
+        "service": "leak-detection",
+        "low": 220,
+        "high": 480
+      },
+      {
+        "service": "hot-water-systems",
+        "low": 240,
+        "high": 600
+      },
+      {
+        "service": "bathroom-kitchen-plumbing",
+        "low": 190,
+        "high": 460
+      },
+      {
+        "service": "commercial-plumbing",
+        "low": 320,
+        "high": 750
+      }
+    ],
+    "property": [
+      {
+        "name": "Residential",
+        "factor": 1
+      },
+      {
+        "name": "Commercial",
+        "factor": 1.3
+      }
+    ],
+    "access": [
+      {
+        "name": "Standard access",
+        "factor": 1
+      },
+      {
+        "name": "Restricted access",
+        "factor": 1.35
+      }
+    ],
+    "note": "Illustrative AUD allowance for one initial visit, including GST. Parts, replacements and follow-up work require a site assessment."
   },
   "cutaway": {
     "image": "/media/plumbing-cutaway.webp",
@@ -27,42 +115,42 @@
   },
   "services": [
     {
-      "slug": "emergency-plumbing", "name": "Emergency plumbing", "short": "Urgent help for burst pipes, flooding and overflowing fixtures.", "issue": "A burst pipe or active flooding", "icon": "bolt",
+      "slug": "emergency-plumbing", "audiences": ["residential", "commercial"], "name": "Emergency plumbing", "short": "Urgent help for burst pipes, flooding and overflowing fixtures.", "issue": "A burst pipe or active flooding", "icon": "bolt",
       "intro": "When water is spreading or a fixture is overflowing, a clear first step can limit the damage while you arrange help.",
       "symptoms": ["A pipe has burst or water is spreading indoors", "Sewage is backing up through more than one fixture", "A major leak continues when fixtures are turned off"],
       "approach": "A plumber would make the area safe, isolate the affected line, identify the cause and explain the immediate repair and any follow-up work.",
       "guidance": "If it is safe to reach, switch off the property’s main water supply. Keep away from water near power outlets or appliances. For immediate danger, call Triple Zero (000)."
     },
     {
-      "slug": "blocked-drains", "name": "Blocked drains", "short": "Find the cause of slow, gurgling or overflowing drains.", "issue": "A slow drain or overflowing toilet", "icon": "drain",
+      "slug": "blocked-drains", "audiences": ["residential", "commercial"], "image": "/media/vanity-before.webp", "imageAlt": "Illustrative under-basin drain and trap", "name": "Blocked drains", "short": "Find the cause of slow, gurgling or overflowing drains.", "issue": "A slow drain or overflowing toilet", "icon": "drain",
       "intro": "A drain that repeatedly backs up deserves a diagnosis. Grease, debris, tree roots and damaged pipes can cause similar symptoms and need different solutions.",
       "symptoms": ["Water drains slowly from a sink, shower or bath", "Drains gurgle or several fixtures back up together", "A drain smells or regularly blocks again"],
       "approach": "An on-site inspection would guide the choice of clearing method. A CCTV drain inspection can help find recurring obstructions or pipe defects where access allows.",
       "guidance": "Stop using affected fixtures if water is backing up. Avoid mixing or adding chemical drain cleaners, and mention any product already used."
     },
     {
-      "slug": "leak-detection", "name": "Leak detection", "short": "Trace visible and hidden leaks with a methodical inspection.", "issue": "Damp patches, dripping or a higher water bill", "icon": "drop",
+      "slug": "leak-detection", "audiences": ["residential", "commercial"], "image": "/media/plumber.webp", "imageAlt": "Illustrative inspection of exposed plumbing fittings", "name": "Leak detection", "short": "Trace visible and hidden leaks with a methodical inspection.", "issue": "Damp patches, dripping or a higher water bill", "icon": "drop",
       "intro": "A new damp mark or unexpectedly high water bill can be the first sign of a concealed leak. Locating its source helps prioritise the repair and limit unnecessary opening of walls.",
       "symptoms": ["A spreading damp patch or unexplained water stain", "The meter moves while fixtures and appliances are off", "A persistently wet patch outdoors during dry weather"],
       "approach": "A plumber would check accessible fixtures and supply lines first, then choose suitable tests or specialist detection based on the building and the evidence.",
       "guidance": "Note when symptoms appear and take photos from a safe position. If water is actively spreading, follow the emergency plumbing guidance."
     },
     {
-      "slug": "hot-water-systems", "name": "Hot water systems", "short": "Work out whether repair or replacement makes sense.", "issue": "No hot water or an inconsistent temperature", "icon": "sun",
+      "slug": "hot-water-systems", "audiences": ["residential", "commercial"], "image": "/media/cylinder-after.webp", "imageAlt": "Illustrative exterior hot water system with organised supply lines", "name": "Hot water systems", "short": "Work out whether repair or replacement makes sense.", "issue": "No hot water or an inconsistent temperature", "icon": "sun",
       "intro": "A hot water fault can be as simple as a failed component or a sign the system is nearing the end of its life. The right advice depends on the unit, household and installation.",
       "symptoms": ["Hot water runs out sooner or never reaches temperature", "Water is pooling around the cylinder", "The system makes unfamiliar noises or keeps cutting out"],
       "approach": "A technician would check the unit and available utilities, then outline repair options or compare suitable electric, gas and heat-pump replacements.",
       "guidance": "Take note of the model and any displayed error code from a safe position. Leave electrical, gas and pressurised components to an appropriately qualified tradesperson."
     },
     {
-      "slug": "bathroom-kitchen-plumbing", "name": "Bathroom & kitchen plumbing", "short": "Plan fixtures, pipework and appliance connections.", "issue": "A fixture, appliance or renovation project", "icon": "tap",
+      "slug": "bathroom-kitchen-plumbing", "audiences": ["residential"], "name": "Bathroom & kitchen plumbing", "short": "Plan fixtures, pipework and appliance connections.", "issue": "A fixture, appliance or renovation project", "icon": "tap",
       "intro": "Good rough-in planning keeps a renovation moving. Confirming fixtures, access and drainage early can avoid surprises when the cabinetry and finishes arrive.",
       "symptoms": ["You are moving a sink, vanity, shower or laundry point", "A fitting needs replacing or an appliance needs connecting", "You need plumbing coordinated with a builder or cabinetmaker"],
       "approach": "The first conversation would cover fixture specifications, existing connections, timing and building access. An inspection helps confirm scope before work is priced.",
       "guidance": "Gather your floor plan, fixture details and renovation dates. Mark which fixtures are moving and which are staying."
     },
     {
-      "slug": "commercial-plumbing", "name": "Commercial plumbing", "short": "Plan repairs and maintenance around your premises.", "issue": "Plumbing for a shop, strata or workplace", "icon": "building",
+      "slug": "commercial-plumbing", "audiences": ["commercial"], "name": "Commercial plumbing", "short": "Plan repairs and maintenance around your premises.", "issue": "Plumbing for a shop, strata or workplace", "icon": "building",
       "intro": "Building access, trading hours and clear communication matter as much as the repair. A practical maintenance plan starts with the way the premises actually operates.",
       "symptoms": ["Repeated plumbing issues are affecting a shared building", "Your site needs coordinated maintenance or a repair", "You are preparing a shop or office fit-out"],
       "approach": "An initial review would identify the disruption risk, access requirements and the person responsible for approvals. Planned work can then be scoped around operating hours.",

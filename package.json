@@ -1,0 +1,12 @@
+{
+  "name": "aquaflow-plumbing-demo",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:scene && node scripts/build.mjs",
+    "build:scene": "esbuild scripts/pipe-scene.js --bundle --format=esm --target=es2020 --minify --supported:template-literal=false --legal-comments=eof --outfile=assets/pipe-scene.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}

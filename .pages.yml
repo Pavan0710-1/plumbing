@@ -36,9 +36,54 @@ content:
         type: object
         fields:
           - { name: title, label: Title, type: string }
+          - { name: accent, label: Headline emphasis, type: string }
           - { name: description, label: Description, type: text }
           - { name: image, label: Image, type: image }
           - { name: imageAlt, label: Image description, type: string }
+      - name: studio
+        label: Water lab and architectural imagery
+        type: object
+        fields:
+          - { name: pipeImage, label: Static pipe study, type: image }
+          - { name: pipeAlt, label: Pipe image description, type: string }
+          - { name: architectureImage, label: Architectural image, type: image }
+          - { name: architectureAlt, label: Architectural image description, type: string }
+          - name: modes
+            label: Pipe studies
+            type: object
+            list: true
+            fields:
+              - { name: id, label: Model mode, type: string }
+              - { name: title, label: Title, type: string }
+              - { name: description, label: Explanation, type: text }
+              - { name: service, label: Related service slug, type: string }
+      - name: estimate
+        label: Indicative AUD calculator
+        type: object
+        fields:
+          - { name: note, label: Allowance and exclusions, type: text }
+          - name: rates
+            label: Service ranges
+            type: object
+            list: true
+            fields:
+              - { name: service, label: Service slug, type: string }
+              - { name: low, label: Minimum AUD, type: number }
+              - { name: high, label: Maximum AUD, type: number }
+          - name: property
+            label: Property factors
+            type: object
+            list: true
+            fields:
+              - { name: name, label: Property type, type: string }
+              - { name: factor, label: Multiplier, type: number }
+          - name: access
+            label: Access factors
+            type: object
+            list: true
+            fields:
+              - { name: name, label: Access condition, type: string }
+              - { name: factor, label: Multiplier, type: number }
       - name: cutaway
         label: Interactive house illustration
         type: object
@@ -51,6 +96,9 @@ content:
         list: true
         fields:
           - { name: slug, label: URL slug, type: string }
+          - { name: audiences, label: Property types, type: string, list: true }
+          - { name: image, label: Header image, type: image }
+          - { name: imageAlt, label: Header image description, type: string }
           - { name: name, label: Service name, type: string }
           - { name: short, label: Short summary, type: string }
           - { name: issue, label: Issue finder option, type: string }

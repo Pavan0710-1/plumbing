@@ -44,7 +44,7 @@ if (house) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const layerDetails = {
     supply: {
-      colour: '#d9fa57', label: 'Water supply shown',
+      colour: '#64cfff', label: 'Water supply shown',
       path: 'M 634 202 H 602 Q 592 202 592 218 V 326 Q 592 344 575 344 V 363 H 454 Q 434 363 434 346 V 301 Q 434 290 422 290 H 416 M 454 363 H 246 Q 224 363 224 346 V 289 Q 224 278 212 278 H 208',
     },
     drainage: {
@@ -160,6 +160,19 @@ for (const comparison of document.querySelectorAll('[data-comparison]')) {
     image.style.setProperty('--split', range.value + '%');
     range.setAttribute('aria-valuetext', range.value + '% before image visible');
   };
+  function setSplit(event) {
+    const bounds = image.getBoundingClientRect();
+    range.value = String(Math.round(100 * (event.clientX - bounds.left) / bounds.width));
+    render();
+  }
+  image.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    image.setPointerCapture(event.pointerId);
+    setSplit(event);
+  });
+  image.addEventListener('pointermove', event => {
+    if (image.hasPointerCapture(event.pointerId)) setSplit(event);
+  });
   range.addEventListener('input', render);
   render();
 }
@@ -174,6 +187,17 @@ if (quote) {
   let index = 0;
   const choice = new URLSearchParams(location.search).get('service');
 
+  const amount = quote.querySelector('[data-estimate]');
+  const currency = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
+  function price() {
+    const rate = config.estimate.rates.find(row => row.service === service.value);
+    if (!rate) return service.value ? 'Site assessment needed' : 'Select a service';
+    const multiplier = config.estimate.property[quote.elements.property.value].factor * config.estimate.access[quote.elements.access.value].factor;
+    const formatted = value => currency.format(Math.round(value * multiplier / 5) * 5);
+    return formatted(rate.low) + '–' + formatted(rate.high) + ' AUD';
+  }
+  function updatePrice() { amount.textContent = price(); }
+  quote.addEventListener('change', updatePrice);
   function focusStep() {
     steps[index].querySelector('legend').focus();
   }
@@ -194,6 +218,9 @@ if (quote) {
         ['Issue', quote.elements.description.value],
         ['Name', quote.elements.name.value],
         ['Email', quote.elements.email.value],
+        ['Property', config.estimate.property[quote.elements.property.value].name],
+        ['Access', config.estimate.access[quote.elements.access.value].name],
+        ['Indicative visit', price()],
       ];
       summary.replaceChildren();
       for (const [title, value] of details) {
@@ -209,6 +236,7 @@ if (quote) {
   function reset(focus = false) {
     quote.reset();
     if (choice && Array.from(service.options).some(option => option.value === choice)) service.value = choice;
+    updatePrice();
     success.hidden = true;
     quote.querySelector('.progress').hidden = false;
     showStep(0, focus);
@@ -263,9 +291,23 @@ if (booking) {
   const firstDay = new Date(Date.UTC(Number(today.year), Number(today.month) - 1, Number(today.day)));
   const lastDay = new Date(firstDay);
   lastDay.setUTCDate(lastDay.getUTCDate() + weeksAhead * 7);
+  firstDay.setUTCDate(firstDay.getUTCDate() + 1);
   date.min = firstDay.toISOString().slice(0, 10);
   date.max = lastDay.toISOString().slice(0, 10);
   for (const window of times) time.add(new Option(window, window));
+  const initialService = new URLSearchParams(location.search).get('service');
+  if (Array.from(service.options).some(option => option.value === initialService)) service.value = initialService;
+  const shortcut = booking.querySelector('[data-first-slot]');
+  const firstSlot = new Date(firstDay);
+  while (firstSlot <= lastDay && !weekdays.includes(firstSlot.getUTCDay())) {
+    firstSlot.setUTCDate(firstSlot.getUTCDate() + 1);
+  }
+  shortcut.hidden = firstSlot > lastDay || !times.length;
+  shortcut.addEventListener('click', () => {
+    date.value = firstSlot.toISOString().slice(0, 10);
+    time.value = times[0];
+    date.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 
   function selectedDate() {
     return new Date(date.value + 'T00:00:00Z');
@@ -296,4 +338,115 @@ if (booking) {
   });
   booking.hidden = false;
   document.querySelector('[data-demo-fallback]').hidden = true;
+}
+
+for (const figure of document.querySelectorAll('[data-pipe]')) {
+  const canvas = figure.querySelector('canvas');
+  const poster = figure.querySelector('.pipe-stage img');
+  const launch = figure.querySelector('[data-launch]');
+  const controls = figure.querySelector('[data-interface]');
+  const live = figure.querySelector('[data-live]');
+  const status = figure.querySelector('.pipe-status');
+  const shell = figure.querySelector('[data-shell]');
+  const pause = figure.querySelector('[data-pause]');
+  const rotation = live.querySelector('input');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let model = null;
+  let mode = figure.dataset.initial;
+  function selectMode(next) {
+    mode = next;
+    figure.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    figure.querySelectorAll('[data-mode-copy]').forEach(copy => { copy.hidden = copy.dataset.modeCopy !== mode; });
+    model?.setMode(mode);
+  }
+  function close() {
+    model?.dispose();
+    model = null;
+    canvas.hidden = true;
+    poster.hidden = false;
+    live.hidden = true;
+    controls.hidden = true;
+    launch.textContent = 'Explore in 3D ↗';
+    status.textContent = '';
+  }
+  function fallback() {
+    close();
+    controls.hidden = false;
+    launch.hidden = true;
+    status.textContent = 'Static cutaway view. Select a subject to explore the system.';
+  }
+  function setPaused(value) {
+    pause.setAttribute('aria-pressed', String(value));
+    pause.textContent = value ? 'Resume flow' : 'Pause flow';
+    model?.setPaused(value);
+  }
+  motion.addEventListener('change', () => setPaused(motion.matches));
+  launch.addEventListener('click', async () => {
+    if (model) { close(); return; }
+    launch.disabled = true;
+    launch.textContent = 'Loading model…';
+    try {
+      const { mountPipe } = await import('./pipe-scene.js');
+      canvas.hidden = false;
+      model = mountPipe(canvas, fallback);
+      poster.hidden = true;
+      live.hidden = false;
+      controls.hidden = false;
+      launch.textContent = 'Close 3D view';
+      rotation.value = '0';
+      shell.setAttribute('aria-pressed', 'true');
+      model.setOpen(true);
+      setPaused(motion.matches);
+      selectMode(mode);
+    } catch {
+      fallback();
+    } finally {
+      launch.disabled = false;
+    }
+  });
+  figure.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => selectMode(button.dataset.mode)));
+  shell.addEventListener('click', () => {
+    const open = shell.getAttribute('aria-pressed') !== 'true';
+    shell.setAttribute('aria-pressed', String(open));
+    model?.setOpen(open);
+  });
+  pause.addEventListener('click', () => setPaused(pause.getAttribute('aria-pressed') !== 'true'));
+  rotation.addEventListener('input', () => model?.setRotation(Number(rotation.value)));
+  const tour = figure.closest('[data-tour]');
+  if (tour) {
+    const studies = Array.from(tour.querySelectorAll('[data-study]'));
+    let pending = false;
+    let current = '';
+    function updateStudy() {
+      pending = false;
+      const threshold = innerHeight * .62;
+      const study = studies.filter(item => item.getBoundingClientRect().top <= threshold).pop() || studies[0];
+      if (study.dataset.study !== current) {
+        current = study.dataset.study;
+        selectMode(current);
+      }
+    }
+    function scheduleStudy() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(updateStudy);
+    }
+    addEventListener('scroll', scheduleStudy, { passive: true });
+    addEventListener('resize', scheduleStudy);
+    updateStudy();
+  }
+  launch.hidden = false;
+}
+
+const directory = document.querySelector('[data-service-directory]');
+if (directory) {
+  const filters = directory.querySelectorAll('[data-audience-filter]');
+  directory.querySelector('.directory-filter').hidden = false;
+  filters.forEach(button => button.addEventListener('click', () => {
+    const audience = button.dataset.audienceFilter;
+    filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+    directory.querySelectorAll('[data-audience]').forEach(item => {
+      item.hidden = audience !== 'all' && !item.dataset.audience.split(' ').includes(audience);
+    });
+  }));
 }

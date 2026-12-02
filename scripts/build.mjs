@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const site = JSON.parse(await readFile(resolve(root, 'content/site.json'), 'utf8'));
-const { business, services, hero, cutaway, areas, projects, faqs, guides } = site;
+const { business, services, hero, studio, estimate, cutaway, areas, projects, faqs, guides } = site;
 const issuePath = '/services/#issue-finder';
 const quotePath = '/request-a-quote/';
 const emergencyPath = '/services/emergency-plumbing/';
@@ -49,9 +49,9 @@ function icon(name) {
 }
 const link = (href, label, className = 'button', arrow = 'arrow') =>
   `<a class="${className}" href="${e(href)}">${e(label)} ${icon(arrow)}</a>`;
-const brand = `<a class="brand" href="/" aria-label="${e(business.name)} home"><img src="/assets/brand.svg" width="43" height="43" alt=""><span>${e(business.name)}</span></a>`;
+const brand = `<a class="brand" href="/"><img src="/assets/brand.svg" width="43" height="43" alt=""><span>${e(business.name.replace(/ Plumbing$/, ''))} <small>${business.name.endsWith(' Plumbing') ? 'PLUMBING' : ''}</small></span></a>`;
 const nav = [
-  ['/', 'Home'], ['/services/', 'Services'], ['/service-areas/', 'Service areas'],
+  ['/water-lab/', 'Water lab'], ['/services/', 'Services'], ['/service-areas/', 'Service areas'],
   ['/projects/', 'Projects'], ['/about/', 'About'], ['/contact/', 'Contact'],
 ];
 const navLinks = path => nav.map(([href, label]) => {
@@ -63,7 +63,7 @@ const emergencyLabel = 'Emergency help';
 const header = path => `${demoStrip}<header class="header"><div class="wrap nav-wrap">${brand}
   <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
   <nav id="main-nav" aria-label="Main navigation">${navLinks(path)}</nav>
-  ${link(quotePath, 'Request a quote', 'button nav-quote')}
+  <div class="nav-actions">${link(emergencyPath, 'Emergency', 'nav-urgent', 'bolt')}${link(quotePath, 'Request a quote', 'button nav-quote')}</div>
 </div></header>`;
 const footer = `<footer class="footer"><div class="wrap footer-grid"><div>${brand}
   <p>${e(business.region)}</p>${business.demo ? '<p>A demonstration plumbing website designed and developed by <a href="' + e(portfolio) + '">PAVANP</a>.</p>' : ''}</div>
@@ -85,7 +85,7 @@ function image(src, alt, options = '') {
   return `<img src="${e(src)}" alt="${e(alt)}" ${options}>`;
 }
 function serviceList() {
-  return `<div class="service-grid">${services.map(service => `<a href="/services/${e(service.slug)}/" class="service-item">
+  return `<div class="service-grid">${services.map(service => `<a href="/services/${e(service.slug)}/" class="service-item" data-audience="${e((service.audiences || []).join(' '))}">
     <span class="service-icon">${icon(service.icon)}</span><h3>${e(service.name)}</h3><p>${e(service.short)}</p>${icon('upRight')}</a>`).join('')}</div>`;
 }
 function selector() {
@@ -165,20 +165,41 @@ function houseDemo() {
     </div>`;
 }
 
+function pipeFigure(initial = 'supply', eager = false) {
+  const mode = studio.modes.find(item => item.id === initial) || studio.modes[0];
+  return `<figure class="pipe-figure" data-pipe data-initial="${e(mode.id)}">
+    <div class="pipe-stage">${image(studio.pipeImage, studio.pipeAlt, `width="1200" height="800" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}`)}
+    <canvas hidden aria-label="Interactive chrome pipe section"></canvas></div>
+    <figcaption class="pipe-caption"><span><i aria-hidden="true"></i> Pipe cross-section</span><button class="launch" type="button" data-launch hidden>Explore in 3D ${icon('upRight')}</button></figcaption>
+    <div class="pipe-interface" data-interface hidden>
+      <div class="pipe-modes" role="group" aria-label="Pipe demonstration">${studio.modes.map(item => `<button data-mode="${e(item.id)}" type="button" aria-pressed="${item.id === mode.id}">${e(item.title)}</button>`).join('')}</div>
+      <div class="pipe-live-controls" data-live hidden><label>Rotate<input type="range" min="-80" max="80" value="0" aria-label="Rotate pipe"></label><button data-shell type="button" aria-pressed="true">Cutaway</button><button data-pause type="button" aria-pressed="false">Pause flow</button></div>
+      <div aria-live="polite">${studio.modes.map(item => `<p data-mode-copy="${e(item.id)}"${item.id === mode.id ? '' : ' hidden'}>${e(item.description)} <a href="/services/${e(item.service)}/">Service details</a></p>`).join('')}</div>
+    </div><p role="status" class="pipe-status"></p>
+  </figure>`;
+}
+
+function architecturalIntro(label, title, copy, action = '', photo = null) {
+  return `<section class="arch-intro"><div class="wrap arch-grid"><div><p class="kicker">${e(label)}</p><h1>${e(title)}</h1><p>${e(copy)}</p>${action}</div>
+    ${image(photo?.src || studio.architectureImage, photo?.alt || studio.architectureAlt, 'width="1300" height="867" fetchpriority="high"')}</div></section>`;
+}
+
 const homeDemo = houseDemo();
 const featured = projects[0];
 routes.push({
   path: '/', title: 'Plumbing services for Western Sydney', description: hero.description,
-  body: `<section class="field-guide" id="plumbing-demo"><div class="wrap">
-    <div class="field-masthead"><div><p class="kicker">${icon('pin')} ${e(business.region)} · PLUMBING FIELD GUIDE</p><h1>${e(hero.title)}</h1></div><div class="field-intro"><p>${e(hero.description)}</p>
-    ${link(quotePath, 'Request a quote', 'text-link')}</div></div>
-    ${homeDemo || link(issuePath, 'Find the right service')}
-  </div></section>
+  body: `<section class="precision-hero"><div class="wrap precision-grid"><div class="precision-copy"><p class="kicker"><span class="dash"></span> ${e(business.region)}</p>
+    <h1>${e(hero.title)} <em>${e(hero.accent)}</em></h1><p>${e(hero.description)}</p>
+    <div class="hero-links">${link(quotePath, 'Estimate a job')}${link('/services/', 'Explore services', 'text-link')}</div>
+    </div>${pipeFigure('supply', true)}</div></section>
   <div class="utility"><div class="wrap utility-grid">
     <a href="${emergencyPath}">${icon('bolt')} Emergency guidance ${icon('upRight')}</a>
     <a href="/service-areas/#coverage">${icon('pin')} Check your suburb ${icon('upRight')}</a>
     <a href="/contact/#booking">${icon('calendar')} Try a demo booking ${icon('upRight')}</a>
   </div></div>
+  <section class="section system-chapter" id="plumbing-demo"><div class="wrap"><div class="chapter-heading">
+    ${sectionHead('THE PLUMBING FIELD GUIDE', 'Inside the system.')}<p>Choose a fixture to find the service that fits your symptoms. ${link('/water-lab/', 'Take the 3D tour', 'text-link')}</p></div>
+    ${homeDemo || link(issuePath, 'Find the right service')}</div></section>
   <section class="section home-case"><div class="wrap feature-grid">
     <div>${sectionHead('BEFORE & AFTER', featured.title, featured.description)}
       ${link('/projects/', 'Explore project examples', 'text-link')}</div>
@@ -194,23 +215,33 @@ routes.push({
   ${cta('Tell us what needs fixing.', 'Explore an example quote request in a few short steps.')}`,
 });
 routes.push({
+  path: '/water-lab/', title: 'Water lab · Interactive pipe study', description: 'Explore a chrome pipe in cross-section and follow four illustrated studies of supply, blockage, leaks and hot water.',
+  body: `<section class="lab-heading"><div class="wrap"><p class="kicker">INTERACTIVE WATER LAB</p><h1>Inside the <em>pipe.</em></h1><p>Open the model and scroll through the studies, or choose a condition on the instrument.</p></div></section>
+    <section class="wrap lab-layout" data-tour aria-label="Pipe studies"><div class="lab-instrument">${pipeFigure('supply', true)}</div>
+    <div class="lab-studies">${studio.modes.map(mode => `<article data-study="${e(mode.id)}"><h2>${e(mode.title)}</h2><p>${e(mode.description)}</p>${link('/services/' + mode.service + '/', 'Explore this service', 'text-link')}</article>`).join('')}</div></section>`,
+});
+routes.push({
   path: '/services/', title: 'Plumbing services', description: 'Explore six plumbing services for homes and businesses and find the right help with the AquaFlow issue finder.',
-  body: `${pageIntro('SERVICES', 'Plumbing services.', 'Practical options for homes, renovations and commercial premises. Use our issue finder to point you in the right direction.', link(issuePath, 'Find my service', 'button button-accent', 'down'))}
-    <section class="section"><div class="wrap">${serviceList()}</div></section>${selector()}${cta('Ready to describe the job?', 'Try the quote form to see what details a plumber would ask for.')}`,
+  body: `${architecturalIntro('RESIDENTIAL & COMMERCIAL', 'Plumbing services.', 'Practical options for homes, renovations and commercial premises. Use our issue finder to point you in the right direction.', link(issuePath, 'Find my service', 'button button-accent', 'down'))}
+    <section class="section"><div class="wrap" data-service-directory><div class="directory-filter" role="group" aria-label="Filter services by property" hidden><button type="button" data-audience-filter="all" aria-pressed="true">All services</button><button type="button" data-audience-filter="residential" aria-pressed="false">Residential</button><button type="button" data-audience-filter="commercial" aria-pressed="false">Commercial</button></div>${serviceList()}</div></section>${selector()}${cta('Ready to describe the job?', 'Try the quote form to see what details a plumber would ask for.')}`,
 });
 for (const service of services) {
   const urgent = service.slug === 'emergency-plumbing';
+  const demoMode = studio.modes.find(item => item.service === service.slug);
+  const intro = urgent ? pageIntro : architecturalIntro;
+  const photo = service.image ? { src: service.image, alt: service.imageAlt } : null;
   const href = quotePath + '?service=' + service.slug;
   const emergency = urgent ? `<aside class="notice urgent" aria-label="Urgent plumbing guidance"><h2>Dealing with an active leak?</h2><p>${e(service.guidance)}</p>${business.demo ? '<p>AquaFlow is a demonstration. For an urgent plumbing issue, call a qualified local plumber. The demo contact form is not monitored.</p>' : ''}${business.phone ? link('tel:' + business.phone.replace(/[^\d+]/g, ''), 'Call ' + business.phone, 'button') : link('https://www.google.com/maps/search/?api=1&query=emergency+plumber+Western+Sydney', 'Find a local emergency plumber', 'button', 'upRight')}</aside>` : '';
   routes.push({
     path: '/services/' + service.slug + '/', title: service.name, description: service.intro,
-    body: `${pageIntro('PLUMBING SERVICES', service.name, service.intro, link(urgent ? '#urgent-help' : href, urgent ? 'Get emergency guidance' : 'Request a quote', 'button button-accent', urgent ? 'down' : 'arrow'))}
+    body: `${intro('PLUMBING SERVICES', service.name, service.intro, link(urgent ? '#urgent-help' : href, urgent ? 'Get emergency guidance' : 'Request a quote', 'button button-accent', urgent ? 'down' : 'arrow'), photo)}
       <section class="section" id="urgent-help"><div class="wrap detail-layout"><div>
         ${urgent ? emergency : ''}
+        ${demoMode ? pipeFigure(demoMode.id) : ''}
         <h2>When to ask for help</h2><ul class="check-list">${list(service.symptoms)}</ul>
         <h2>What to expect</h2><p>${e(service.approach)}</p>
         ${details([['What can I do before a plumber arrives?', `<p>${e(service.guidance)}</p>`], ['How would the work be priced?', `<p>${e(business.pricing)}</p>`]])}
-      </div><aside class="side-panel"><p class="kicker">NEXT STEPS</p><h2>Tell us what’s happening.</h2><p>${business.demo ? 'Try an example request. The form does not contact a plumber.' : 'Share the details so we can discuss your options.'}</p>${link(href, 'Request a quote')}${link('/services/', 'Explore all services', 'text-link')}</aside></div></section>`,
+      </div><aside class="side-panel"><p class="kicker">NEXT STEPS</p><h2>Tell us what’s happening.</h2><p>${business.demo ? 'Try an example request. The form does not contact a plumber.' : 'Share the details so we can discuss your options.'}</p>${link(href, 'Request a quote')}${link('/contact/?service=' + service.slug + '#booking', 'Preview a visit', 'text-link')}${link('/services/', 'Explore all services', 'text-link')}</aside></div></section>`,
   });
 }
 
@@ -230,8 +261,8 @@ routes.push({
 });
 routes.push({
   path: '/projects/', title: 'Project showcases', description: 'Explore illustrative before-and-after plumbing project comparisons for a vanity and a hot water installation.',
-  body: `${pageIntro('PORTFOLIO SHOWCASES', 'See the difference.', 'Explore illustrative project scenarios. These are examples and do not show completed customer jobs.')}
-    <div class="section"><div class="wrap project-list">${projects.map(project => `<section class="feature-grid" id="${e(project.id)}">${comparison(project)}<div>${sectionHead(project.type, project.title, project.description)}${link(quotePath, 'Try a project enquiry', 'text-link')}</div></section>`).join('')}</div></div>`,
+  body: `${architecturalIntro('PROJECT GALLERY', 'Details of a refit.', 'Explore illustrative project scenarios. These are examples and do not show completed customer jobs.')}
+    <div class="section"><div class="wrap project-list">${projects.map(project => `<section class="feature-grid gallery-project" id="${e(project.id)}">${comparison(project)}<div>${sectionHead(project.type, project.title, project.description)}${link(quotePath, 'Try a project enquiry', 'text-link')}</div></section>`).join('')}</div></div>`,
 });
 routes.push({
   path: '/faqs/', title: 'Frequently asked questions and plumbing guides', description: 'Get answers to common plumbing questions and explore guides for shut-off valves, leaks and preparing for a visit.',
@@ -247,6 +278,9 @@ const quoteForm = `<form class="panel workflow" data-quote hidden>
   <ol class="progress" aria-label="Quote steps"><li aria-current="step">Job details</li><li>Contact details</li><li>Review</li></ol>
   <fieldset data-step><legend tabindex="-1">Tell us about the job</legend>
     <label>Service<select name="service" required>${serviceOptions}</select></label>
+    <div class="estimate-fields"><label>Property type<select name="property">${estimate.property.map((item, i) => `<option value="${i}">${e(item.name)}</option>`).join('')}</select></label>
+    <label>Work area<select name="access">${estimate.access.map((item, i) => `<option value="${i}">${e(item.name)}</option>`).join('')}</select></label></div>
+    <div class="estimate-preview"><strong>Indicative visit range</strong><output data-estimate aria-live="polite">Select a service</output><small>${e(estimate.note)}</small></div>
     <label>Suburb or postcode<input name="location" required placeholder="e.g. Penrith" maxlength="60"></label>
     <label>What’s happening?<textarea name="description" rows="4" required maxlength="600" placeholder="Describe the issue and when you first noticed it"></textarea></label>
     <div class="form-actions"><button class="button" type="button" data-next>Continue ${icon('arrow')}</button></div>
@@ -264,7 +298,7 @@ const quoteForm = `<form class="panel workflow" data-quote hidden>
 </form>`;
 routes.push({
   path: quotePath, title: 'Request a quote', description: 'Try the AquaFlow multi-step quote request demonstration. No enquiry is sent.',
-  body: `${pageIntro('DEMO QUOTE REQUEST', 'Tell us what needs fixing.', 'Walk through the information a plumbing business could use to scope your job.')}
+  body: `${pageIntro('INDICATIVE QUOTE CALCULATOR', 'Estimate a plumbing visit.', 'Choose a service and access conditions to see an example price range before adding any sample contact details.')}
     <section class="section"><div class="wrap detail-layout form-layout"><div>${formNote}${quoteForm}</div>
     <aside class="side-panel"><p class="kicker">NEED HELP CHOOSING?</p><h2>Start with your symptoms.</h2><p>The issue finder suggests a service based on what you’re seeing at the property.</p>${link(issuePath, 'Use the issue finder', 'text-link')}${link(emergencyPath, 'Emergency guidance', 'text-link')}</aside></div></section>`,
 });
@@ -272,13 +306,14 @@ routes.push({
 const bookingForm = `<form class="panel booking-form" data-booking hidden>
   <label>Service<select name="service" required>${serviceOptions}</select></label>
   <label>Sample appointment date<input type="date" name="date" required></label>
+  <button type="button" class="date-shortcut" data-first-slot>Use first sample slot</button>
   <label>Preferred time<select name="time" required><option value="">Choose a time</option></select></label>
   <button class="button" type="submit">Preview appointment ${icon('calendar')}</button>
   <div class="form-success" data-booking-result tabindex="-1" hidden></div>
 </form>`;
 routes.push({
   path: '/contact/', title: 'Contact and demo booking', description: 'Explore the AquaFlow contact options, emergency guidance and a simulated appointment booking.',
-  body: `${pageIntro('CONTACT', 'Let’s talk plumbing.', 'Choose an enquiry, preview an appointment or find guidance for an urgent problem.')}
+  body: `${architecturalIntro('CONTACT & BOOKINGS', 'Plan a visit.', 'Choose an enquiry, preview an appointment or find guidance for an urgent problem.')}
     <section class="section" id="booking"><div class="wrap detail-layout form-layout">
     <div>${sectionHead('TRY A BOOKING', 'Choose a sample appointment.', 'Explore how a customer could select a preferred visit window.')}${formNote}${bookingForm}</div>
     <aside class="side-panel contact-panel"><p class="kicker">CONTACT OPTIONS</p><h2>Get to the right place.</h2>
@@ -299,7 +334,7 @@ routes.push({
     <h2>Questions about this demonstration</h2><p>To discuss the design or ask about privacy, visit the portfolio website.</p>${link(portfolio, 'Visit PAVANP', 'text-link', 'upRight')}</div></section>`,
 });
 
-const browserConfig = JSON.stringify({ areas, booking: business.booking }).replace(/</g, '\\u003c');
+const browserConfig = JSON.stringify({ areas, booking: business.booking, estimate }).replace(/</g, '\\u003c');
 const structuredData = (path, title, description) => JSON.stringify({
   '@context': 'https://schema.org',
   '@type': path === '/' ? 'WebSite' : 'WebPage',
@@ -333,7 +368,7 @@ function document({ path, title, description, body }) {
 <script type="application/ld+json">${structuredData(path, title, description)}</script>
 <script type="module" src="/assets/site.js"></script>
 </head>
-<body>
+<body data-path="${e(path)}">
 <a class="skip" href="#main">Skip to content</a>
 ${header(path)}
 <main id="main">${body}</main>
